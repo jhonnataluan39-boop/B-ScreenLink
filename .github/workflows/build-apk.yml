@@ -27,29 +27,34 @@ jobs:
             SETTINGS=$(find extracted -type f -name settings.gradle.kts -print -quit)
           fi
           if [ -z "$SETTINGS" ]; then
-            echo "settings.gradle não encontrado"
+            echo "Projeto Gradle não encontrado"
             exit 1
           fi
           DIR=$(dirname "$SETTINGS")
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android components
+      - name: Install Android SDK 35
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Build APK
-        run: |
-          gradle -p "${{ steps.project.outputs.dir }}" :app:assembleDebug
+        run: gradle -p "${{ steps.project.outputs.dir }}" :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
